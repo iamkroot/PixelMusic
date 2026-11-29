@@ -744,6 +744,7 @@ fun LyricsSheet(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
