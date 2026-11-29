@@ -53,6 +53,7 @@ internal fun PlayerAudioDetailsBadge(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val isAutomotive = rememberIsAutomotive()
     Surface(
         modifier = modifier.clip(BadgeShape).then(
             if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
@@ -65,17 +66,27 @@ internal fun PlayerAudioDetailsBadge(
             listOf("DOLBY", "ATMOS", "EAC3", "AC-4").any { label.contains(it, ignoreCase = true) }
         }
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            modifier = Modifier.padding(
+                horizontal = if (isAutomotive) 14.dp else 10.dp,
+                vertical = if (isAutomotive) 5.dp else 3.dp
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
             if (isDolbyAtmos) {
-                Icon(painterResource(R.drawable.dolby_mark), contentDescription = null, modifier = Modifier.size(20.dp, 14.dp))
-                Spacer(Modifier.width(4.dp))
+                Icon(
+                    painterResource(R.drawable.dolby_mark),
+                    contentDescription = null,
+                    modifier = if (isAutomotive) Modifier.size(26.dp, 18.dp) else Modifier.size(20.dp, 14.dp)
+                )
+                Spacer(Modifier.width(if (isAutomotive) 6.dp else 4.dp))
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    fontSize = if (isAutomotive) 14.sp else 11.sp
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -2553,15 +2553,19 @@ private fun SongMetadataDisplaySection(
         )
 
         if (showQueueButton) {
+            val isAutomotive = rememberIsAutomotive()
+            val actionButtonWidth = if (isAutomotive) 56.dp else 44.dp
+            val actionButtonHeight = if (isAutomotive) 52.dp else 42.dp
+            val actionIconModifier = if (isAutomotive) Modifier.size(28.dp) else Modifier
             // Landscape mode: [Lyrics] [Theme] [⋮] [Queue]
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (isAutomotive) 8.dp else 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Lyrics button
                 Box(
                     modifier = Modifier
-                        .size(height = 42.dp, width = 44.dp)
+                        .size(height = actionButtonHeight, width = actionButtonWidth)
                         .clip(lyricsShape)
                         .then(
                             if (isGradientTheme) {
@@ -2576,13 +2580,14 @@ private fun SongMetadataDisplaySection(
                     Icon(
                         painter = painterResource(R.drawable.rounded_lyrics_24),
                         contentDescription = stringResource(R.string.presentation_batch_g_player_cd_lyrics),
-                        tint = chipContentColor
+                        tint = chipContentColor,
+                        modifier = actionIconModifier
                     )
                 }
                 // Share / More options button
                 Box(
                     modifier = Modifier
-                        .size(height = 42.dp, width = 44.dp)
+                        .size(height = actionButtonHeight, width = actionButtonWidth)
                         .clip(moreShape)
                         .then(
                             if (isGradientTheme) {
@@ -2597,13 +2602,14 @@ private fun SongMetadataDisplaySection(
                     Icon(
                         painter = painterResource(R.drawable.rounded_more_vert_24),
                         contentDescription = stringResource(R.string.cd_player_more_options),
-                        tint = chipContentColor
+                        tint = chipContentColor,
+                        modifier = actionIconModifier
                     )
                 }
                 // Queue button
                 Box(
                     modifier = Modifier
-                        .size(height = 42.dp, width = 44.dp)
+                        .size(height = actionButtonHeight, width = actionButtonWidth)
                         .clip(queueShape)
                         .then(
                             if (isGradientTheme) {
@@ -2618,7 +2624,8 @@ private fun SongMetadataDisplaySection(
                     Icon(
                         painter = painterResource(R.drawable.rounded_queue_music_24),
                         contentDescription = stringResource(R.string.presentation_batch_g_player_cd_queue),
-                        tint = chipContentColor
+                        tint = chipContentColor,
+                        modifier = actionIconModifier
                     )
                 }
             }
@@ -2884,6 +2891,7 @@ private fun EfficientSlider(
         }
     }
 
+    val isAutomotive = rememberIsAutomotive()
     WavySliderExpressive(
         value = valueState.value,
         onValueChange = onValueChangeWithHaptics,
@@ -2893,6 +2901,10 @@ private fun EfficientSlider(
         inactiveTrackColor = inactiveTrackColor,
         thumbColor = thumbColor,
         isPlaying = isPlaying,
+        strokeWidth = if (isAutomotive) 7.dp else 5.dp,
+        thumbRadius = if (isAutomotive) 11.dp else 8.dp,
+        waveAmplitudeWhenPlaying = if (isAutomotive) 5.5.dp else 4.dp,
+        thumbLineHeightWhenInteracting = if (isAutomotive) 30.dp else 24.dp,
         trackEdgePadding = trackEdgePadding,
         semanticsLabel = "Playback position",
         transitionKey = transitionKey,
@@ -2925,12 +2937,16 @@ private fun EfficientTimeLabels(
         if (isVisible) formatDuration(duration.coerceAtLeast(0L)) else "--:--"
     }
 
+    val isAutomotive = rememberIsAutomotive()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 28.dp)
+            .heightIn(min = if (isAutomotive) 38.dp else 28.dp)
             .padding(horizontal = horizontalTrackInset)
     ) {
+        val timeTextStyle = MaterialTheme.typography.bodySmall.copy(
+            fontSize = if (isAutomotive) 17.sp else 12.sp
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2940,13 +2956,13 @@ private fun EfficientTimeLabels(
         ) {
             Text(
                 posStr,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                style = timeTextStyle,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor
             )
             Text(
                 durStr,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                style = timeTextStyle,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor
             )
@@ -3144,18 +3160,28 @@ private fun PlayerSongInfo(
     val resolvedArtistId by remember(artists, artistId) {
         derivedStateOf { artists.firstOrNull { it.id != 0L && it.id != -1L }?.id ?: artistId }
     }
+    val isAutomotive = rememberIsAutomotive()
     val titleStyle = MaterialTheme.typography.headlineMedium.copy(
         fontWeight = FontWeight.Bold,
         fontFamily = GoogleSansRounded,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
+        fontSize = if (isAutomotive) 34.sp else 28.sp,
+        lineHeight = if (isAutomotive) 40.sp else 34.sp,
         color = textColor
     )
 
-    val artistStyle = MaterialTheme.typography.titleMedium.copy(
-        letterSpacing = 0.sp,
-        color = artistTextColor
-    )
+    val artistStyle = if (isAutomotive) {
+        MaterialTheme.typography.titleMedium.copy(
+            fontSize = 20.sp,
+            lineHeight = 26.sp,
+            letterSpacing = 0.sp,
+            color = artistTextColor
+        )
+    } else {
+        MaterialTheme.typography.titleMedium.copy(
+            letterSpacing = 0.sp,
+            color = artistTextColor
+        )
+    }
 
     Column(
         horizontalAlignment = Alignment.Start,

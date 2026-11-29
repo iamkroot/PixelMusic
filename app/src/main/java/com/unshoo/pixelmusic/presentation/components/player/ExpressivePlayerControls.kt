@@ -42,14 +42,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import android.content.pm.PackageManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import com.unshoo.pixelmusic.BuildConfig
 import com.unshoo.pixelmusic.R
 import com.unshoo.pixelmusic.presentation.components.LocalMaterialTheme
 import com.unshoo.pixelmusic.ui.theme.LocalPixelMusicDarkTheme
+
+@Composable
+internal fun rememberIsAutomotive(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE) ||
+            BuildConfig.DEVICE == "automotive"
+    }
+}
 
 /**
  * Material 3 Expressive transport controls:
@@ -106,11 +118,18 @@ fun ExpressivePlayerControls(
         Color(0xFF1F1F1F).copy(alpha = 0.78f)
     }
 
+    val isAutomotive = rememberIsAutomotive()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier = modifier) {
     // Auto-size to the display width: bigger buttons on wide phones, compact on small ones.
-    val transportHeight = (maxWidth * 0.30f).coerceIn(68.dp, 118.dp)
+    val transportHeight = (maxWidth * 0.30f).coerceIn(
+        if (isAutomotive) 92.dp else 68.dp,
+        if (isAutomotive) 124.dp else 118.dp
+    )
     // Reference proportions: round button ≈ 18% of the width, bar fills the rest.
-    val toolbarHeight = (maxWidth * 0.18f).coerceIn(52.dp, 68.dp)
+    val toolbarHeight = (maxWidth * 0.18f).coerceIn(
+        if (isAutomotive) 64.dp else 52.dp,
+        if (isAutomotive) 80.dp else 68.dp
+    )
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Row(
             modifier = Modifier
