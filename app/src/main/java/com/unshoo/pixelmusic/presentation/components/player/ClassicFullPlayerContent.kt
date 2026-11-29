@@ -2182,36 +2182,40 @@ private fun FullPlayerLandscapeContent(
     playerProgressSection: @Composable () -> Unit,
     controlsSection: @Composable () -> Unit
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
             .padding(
                 horizontal = 24.dp,
                 vertical = 0.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
+            )
     ) {
-        albumCoverSection(
-            Modifier
-                .fillMaxHeight()
-                .weight(1f)
-        )
-        Spacer(Modifier.width(9.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f)
-                .padding(
-                    horizontal = 0.dp,
-                    vertical = 0.dp
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
+        val spacerWidth = 16.dp
+        val maxCoverWidth = ((maxWidth - spacerWidth) * 0.5f).coerceAtLeast(0.dp)
+        val coverSize = minOf(maxHeight, maxCoverWidth)
+
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            songMetadataSection()
-            playerProgressSection()
-            controlsSection()
+            albumCoverSection(Modifier.size(coverSize))
+            Spacer(Modifier.width(spacerWidth))
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(1f)
+                    .padding(
+                        horizontal = 0.dp,
+                        vertical = 0.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                songMetadataSection()
+                playerProgressSection()
+                controlsSection()
+            }
         }
     }
 }

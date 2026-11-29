@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -195,16 +196,19 @@ fun AlbumCarouselSection(
                 ) currentSong else queuedSong
                 val isFocusedItem = carouselState.pagerState.currentPage == index
                 Box(
-                    Modifier
-                        .fillMaxSize()
-                        .aspectRatio(1f)
-                        .clickable(
-                            enabled = isFocusedItem && song.albumId != -1L,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = { onAlbumClick(song) }
-                        )
-                ) { // Enforce 1:1 aspect ratio for the item itself
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier
+                            .aspectRatio(1f)
+                            .clickable(
+                                enabled = isFocusedItem && song.albumId != -1L,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onAlbumClick(song) }
+                            )
+                    ) { // Enforce 1:1 aspect ratio for the item itself
                     // Songs saved without a cover URL (common for YouTube rows) fall back to the
                     // video thumbnail / local embedded art instead of the blank placeholder.
                     val artModel = remember(song.id, song.albumArtUriString, song.youtubeId) {
@@ -239,6 +243,7 @@ fun AlbumCarouselSection(
                         song.id.removePrefix("song:") == currentSong.id.removePrefix("song:")
                     ) {
                         CarouselCanvasOverlay(song)
+                    }
                     }
                 }
             }

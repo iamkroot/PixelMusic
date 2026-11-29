@@ -1931,11 +1931,17 @@ private fun FullPlayerAlbumCoverSection(
             .fillMaxWidth()
             .padding(vertical = 8.dp)
     ) {
-        val carouselHeight = when (carouselStyle) {
+        val widthBasedHeight = when (carouselStyle) {
             CarouselStyle.NO_PEEK -> maxWidth
             CarouselStyle.ONE_PEEK -> maxWidth * 0.8f
             CarouselStyle.TWO_PEEK -> maxWidth * 0.6f
             else -> maxWidth * 0.8f
+        }
+        // Never taller than the space the parent gives us (short/landscape screens).
+        val carouselHeight = if (constraints.hasBoundedHeight) {
+            widthBasedHeight.coerceAtMost(maxHeight)
+        } else {
+            widthBasedHeight
         }
 
         DelayedContent(
@@ -2380,36 +2386,40 @@ private fun FullPlayerLandscapeContent(
     playerProgressSection: @Composable () -> Unit,
     controlsSection: @Composable () -> Unit
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
             .padding(
                 horizontal = 24.dp,
                 vertical = 0.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
+            )
     ) {
-        albumCoverSection(
-            Modifier
-                .fillMaxHeight()
-                .weight(1f)
-        )
-        Spacer(Modifier.width(9.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f)
-                .padding(
-                    horizontal = 0.dp,
-                    vertical = 0.dp
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
+        val spacerWidth = 16.dp
+        val maxCoverWidth = ((maxWidth - spacerWidth) * 0.5f).coerceAtLeast(0.dp)
+        val coverSize = minOf(maxHeight, maxCoverWidth)
+
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            songMetadataSection()
-            playerProgressSection()
-            controlsSection()
+            albumCoverSection(Modifier.size(coverSize))
+            Spacer(Modifier.width(spacerWidth))
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(1f)
+                    .padding(
+                        horizontal = 0.dp,
+                        vertical = 0.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                songMetadataSection()
+                playerProgressSection()
+                controlsSection()
+            }
         }
     }
 }
