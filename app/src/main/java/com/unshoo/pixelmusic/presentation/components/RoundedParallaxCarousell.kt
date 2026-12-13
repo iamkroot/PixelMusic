@@ -913,7 +913,7 @@ private data class Arrangement(
                     for (sc in smallCounts) {
                         // fijar tamaños (small acotado, medium entre small y large, large <= target)
                         val large = min(targetLargeSize, availableSpace)
-                        val small = targetSmallSize.coerceIn(minSmallSize, maxSmallSize)
+                        val small = targetSmallSize.coerceIn(minSmallSize, maxSmallSize).coerceAtMost(large)
                         val medium = if (targetMediumSize > 0f) {
                             targetMediumSize.coerceIn(small, large)
                         } else (large + small) / 2f
@@ -960,7 +960,7 @@ private fun multiBrowseKeylineList(
     smallCounts: IntArray = intArrayOf(1),
     alignment: CarouselAlignment = CarouselAlignment.Start
 ): KeylineList {
-    if (carouselMainAxisSize == 0f || preferredItemSize == 0f) return emptyKeylineList()
+    if (carouselMainAxisSize <= 0f || preferredItemSize <= 0f) return emptyKeylineList()
 
     var resolvedSmallCounts = smallCounts
     val targetLargeSize = min(preferredItemSize, carouselMainAxisSize)
