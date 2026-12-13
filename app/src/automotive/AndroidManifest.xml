@@ -30,6 +30,56 @@
                 android:value="true" />
         </activity>
 
+        <!-- Ensure launcher icon aliases are marked distraction-optimized on AAOS -->
+        <activity-alias
+            android:name=".MainActivityBluePurple"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivityBabyPinkPurple"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivityGraphite"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivityOrangeYellow"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivityLimeGreen"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+        <activity-alias
+            android:name=".MainActivityLimeLemon"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity-alias>
+
         <!-- Disable widgets on automotive -->
         <receiver android:name=".ui.glancewidget.PixelMusicGlanceWidgetReceiver" tools:node="remove" />
         <receiver android:name=".ui.glancewidget.BarWidget4x1Receiver" tools:node="remove" />
