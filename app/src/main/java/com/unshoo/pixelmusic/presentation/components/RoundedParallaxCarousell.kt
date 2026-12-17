@@ -220,17 +220,21 @@ fun RoundedHorizontalMultiBrowseCarousel(
                         smallCounts = intArrayOf(1)
                     )
                     CarouselStyle.TWO_PEEK -> {
-                        // Manual keyline definition for [small, large, small]
-                        val largeSize = carouselWidthPx * 0.6f // Main item is 60% of width
-                        val smallSize = carouselWidthPx * 0.45f // Peek items are 45% of width
-                        keylineListOf(
-                            carouselMainAxisSize = carouselWidthPx,
-                            itemSpacing = spacingPx,
-                            carouselAlignment = CarouselAlignment.Center
-                        ) {
-                            add(smallSize) // Previous peek
-                            add(largeSize) // Focused item
-                            add(smallSize) // Next peek
+                        if (!carouselWidthPx.isFinite() || carouselWidthPx <= 0f) {
+                            emptyKeylineList()
+                        } else {
+                            // Manual keyline definition for [small, large, small]
+                            val largeSize = carouselWidthPx * 0.6f // Main item is 60% of width
+                            val smallSize = carouselWidthPx * 0.45f // Peek items are 45% of width
+                            keylineListOf(
+                                carouselMainAxisSize = carouselWidthPx,
+                                itemSpacing = spacingPx,
+                                carouselAlignment = CarouselAlignment.Center
+                            ) {
+                                add(smallSize) // Previous peek
+                                add(largeSize) // Focused item
+                                add(smallSize) // Next peek
+                            }
                         }
                     }
                     else -> multiBrowseKeylineList( // Default to one peek
@@ -1360,10 +1364,15 @@ private fun moveKeylineAndCreateShiftedKeylineList(
     carouselMainAxisSize: Float,
     itemSpacing: Float,
 ): KeylineList {
-    val pivotDir = if (srcIndex > dstIndex) 1 else -1
-    val pivotDelta = (from[srcIndex].size - from[srcIndex].cutoff + itemSpacing) * pivotDir
-    val newPivotIndex = from.pivotIndex + pivotDir
-    val newPivotOffset = from.pivot.offset + pivotDelta
+    if (from.isEmpty()) return emptyKeylineList()
+    val safeSrcIndex = srcIndex.coerceIn(from.indices)
+    val safeDstIndex = dstIndex.coerceIn(from.indices)
+    val currentPivotIndex = from.pivotIndex.takeIf { it in from.indices } ?: safeSrcIndex
+    val currentPivot = from.getOrNull(currentPivotIndex) ?: from.first()
+    val pivotDir = if (safeSrcIndex > safeDstIndex) 1 else -1
+    val pivotDelta = (from[safeSrcIndex].size - from[safeSrcIndex].cutoff + itemSpacing) * pivotDir
+    val newPivotIndex = (currentPivotIndex + pivotDir).coerceIn(from.indices)
+    val newPivotOffset = currentPivot.offset + pivotDelta
 
     return keylineListOf(
         carouselMainAxisSize = carouselMainAxisSize,
@@ -1371,7 +1380,7 @@ private fun moveKeylineAndCreateShiftedKeylineList(
         pivotIndex = newPivotIndex,
         pivotOffset = newPivotOffset
     ) {
-        from.toMutableList().move(srcIndex, dstIndex).fastForEach { k -> add(k.size, k.isAnchor) }
+        from.toMutableList().move(safeSrcIndex, safeDstIndex).fastForEach { k -> add(k.size, k.isAnchor) }
     }
 }
 
@@ -1512,6 +1521,13 @@ private class KeylineListScopeImpl : KeylineListScope {
         pivotIndex: Int,
         pivotOffset: Float,
     ): KeylineList {
+        if (
+            tmpKeylines.isEmpty() ||
+            pivotIndex !in tmpKeylines.indices ||
+            firstFocalIndex !in tmpKeylines.indices
+        ) {
+            return emptyKeylineList()
+        }
         val lastFocalIndex = findLastFocalIndex()
         val list = mutableListOf<Keyline>()
 
@@ -1597,6 +1613,9 @@ private class KeylineListScopeImpl : KeylineListScope {
         itemSpacing: Float,
         carouselAlignment: CarouselAlignment,
     ): KeylineList {
+        if (tmpKeylines.isEmpty() || firstFocalIndex !in tmpKeylines.indices) {
+            return emptyKeylineList()
+        }
         val lastFocalIndex = findLastFocalIndex()
         val focalCount = (lastFocalIndex - firstFocalIndex) + 1
 
