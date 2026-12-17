@@ -93,6 +93,10 @@ val disableMinify = providers.gradleProperty("pixelmusic.disableMinify")
     .getOrElse("false")
     .toBoolean()
 
+val disableLint = providers.gradleProperty("pixelmusic.disableLint")
+    .getOrElse("false")
+    .toBoolean()
+
 val targetOem = providers.gradleProperty("pixelmusic.targetOem").orNull
 val isVivoBuild = targetOem?.equals("vivo", ignoreCase = true) == true
 
@@ -335,7 +339,8 @@ android {
         // catches the kind of bugs that ship into production and never
         // get seen. The build will be slightly slower because of the
         // extra checks, but on CI/laptop that's well worth it.
-        checkReleaseBuilds = true
+        // Local iteration can opt out with -Ppixelmusic.disableLint=true.
+        checkReleaseBuilds = !disableLint
         // Treat errors as fatal but allow warnings. Tightening this to
         // `warningsAsErrors = true` would also work, but historically
         // this project has had Compose- and Material3-related lint
