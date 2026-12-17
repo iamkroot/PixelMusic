@@ -266,10 +266,12 @@ class PixelMusicApplication : Application(), ImageLoaderFactory, Configuration.P
             startupScope.launch {
                 kotlinx.coroutines.flow.combine(
                     prefs.listenBrainzTokenFlow,
-                    prefs.listenBrainzUsernameFlow
-                ) { token, name -> token to name }.collect { (token, name) ->
+                    prefs.listenBrainzUsernameFlow,
+                    prefs.listenBrainzApiEndpointFlow
+                ) { token, name, endpoint -> Triple(token, name, endpoint) }.collect { (token, name, endpoint) ->
                     com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.token = token.ifBlank { null }
                     com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.username = name.ifBlank { null }
+                    com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.apiEndpoint = endpoint.ifBlank { null }
                 }
             }
 

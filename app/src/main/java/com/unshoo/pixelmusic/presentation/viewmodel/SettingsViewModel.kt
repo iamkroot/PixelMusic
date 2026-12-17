@@ -179,6 +179,7 @@ data class SettingsUiState(
     val telegramUseOnlineAlbumArt: Boolean = true,
     val listenBrainzToken: String = "",
     val listenBrainzUsername: String = "",
+    val listenBrainzApiEndpoint: String = "",
     val listenBrainzScrobblingEnabled: Boolean = false,
     val listenBrainzUseNowPlaying: Boolean = false,
     val scrobbleDelayPercent: Float = 0.5f,
@@ -914,6 +915,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.showSmartMixPlaylistsFlow.collect { show ->
                 _uiState.update { it.copy(showSmartMixPlaylists = show) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.listenBrainzApiEndpointFlow.collect { endpoint ->
+                _uiState.update { it.copy(listenBrainzApiEndpoint = endpoint) }
             }
         }
 
@@ -2271,6 +2278,14 @@ fun setBeta05CleanInstallDisclaimerDismissed(dismissed: Boolean) {
         com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.username = username.ifBlank { null }
         viewModelScope.launch {
             userPreferencesRepository.setListenBrainzAccount(token, username)
+        }
+    }
+
+    fun setListenBrainzApiEndpoint(endpoint: String) {
+        val trimmed = endpoint.trim()
+        com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.apiEndpoint = trimmed.ifBlank { null }
+        viewModelScope.launch {
+            userPreferencesRepository.setListenBrainzApiEndpoint(trimmed)
         }
     }
 

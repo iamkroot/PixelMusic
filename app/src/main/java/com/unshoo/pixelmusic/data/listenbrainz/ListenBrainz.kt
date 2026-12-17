@@ -21,6 +21,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -54,7 +55,7 @@ data class LbListen(
  * Result, so callers can fall back to YouTube Music.
  */
 object ListenBrainz {
-    private const val API = "https://api.listenbrainz.org"
+    const val DEFAULT_API_ENDPOINT = "https://api.listenbrainz.org"
     private const val LABS = "https://labs.api.listenbrainz.org"
     private const val MUSICBRAINZ = "https://musicbrainz.org/ws/2"
     private const val TAG = "ListenBrainz"
@@ -71,6 +72,10 @@ object ListenBrainz {
     /** The signed-in user's ListenBrainz name. */
     @Volatile
     var username: String? = null
+
+    /** Base URL of a ListenBrainz-compatible API server, or null for the default. */
+    @Volatile
+    var apiEndpoint: String? = null
 
     const val DEFAULT_SCROBBLE_DELAY_PERCENT = 0.5f
     const val DEFAULT_SCROBBLE_MIN_SONG_DURATION = 30
@@ -406,18 +411,34 @@ object ListenBrainz {
     // ------------------------------------------------------------------ HTTP
 
     private suspend fun lbGet(path: String, params: Map<String, String> = emptyMap(), token: String? = null): JsonElement? =
-        lbCall(request(API.toHttpUrl().newBuilder().encodedPath(path), params, token).get().build())
+        lbCall(request(apiUrl(path), params, token).get().build())
 
     private suspend fun labsGet(path: String, params: Map<String, String>): JsonElement? =
         lbCall(request(LABS.toHttpUrl().newBuilder().encodedPath(path), params, null).get().build())
 
     private suspend fun lbPost(path: String, body: JsonObject, token: String?): JsonElement? =
         lbCall(
-            request(API.toHttpUrl().newBuilder().encodedPath(path), emptyMap(), token)
+            request(apiUrl(path), emptyMap(), token)
                 .post(body.toString().toRequestBody(jsonType))
                 .build(),
             throwOnError = true,
         )
+
+    private fun apiUrl(path: String): HttpUrl.Builder {
+        val base = apiEndpoint?.takeIf { it.isNotBlank() }?.let(::parseEndpoint) ?: DEFAULT_API_ENDPOINT.toHttpUrl()
+        return base.newBuilder().encodedPath(base.encodedPath.trimEnd('/') + path)
+    }
+
+    private fun parseEndpoint(raw: String): HttpUrl? {
+        val trimmed = raw.trim().trimEnd('/')
+        if (trimmed.isEmpty()) return null
+        val withScheme = if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
+            trimmed
+        } else {
+            "https://$trimmed"
+        }
+        return withScheme.toHttpUrlOrNull()
+    }
 
     private fun request(url: HttpUrl.Builder, params: Map<String, String>, token: String?): Request.Builder {
         params.forEach { (k, v) -> url.addQueryParameter(k, v) }

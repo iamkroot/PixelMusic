@@ -462,6 +462,7 @@ constructor(
         val USE_DEVICE_LIBRARY_MATCHES = booleanPreferencesKey("use_device_library_matches")
         val LISTENBRAINZ_TOKEN = stringPreferencesKey("listenbrainz_token")
         val LISTENBRAINZ_USERNAME = stringPreferencesKey("listenbrainz_username")
+        val LISTENBRAINZ_API_ENDPOINT = stringPreferencesKey("listenbrainz_api_endpoint")
         val LISTENBRAINZ_SCROBBLING_ENABLED = booleanPreferencesKey("listenbrainz_scrobbling_enabled")
         val LISTENBRAINZ_USE_NOW_PLAYING = booleanPreferencesKey("listenbrainz_use_now_playing")
         /** Last.fm keys from before the move to ListenBrainz, removed on start-up. */
@@ -2912,6 +2913,17 @@ constructor(
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.LISTENBRAINZ_TOKEN] = token
             preferences[PreferencesKeys.LISTENBRAINZ_USERNAME] = username
+        }
+    }
+
+    val listenBrainzApiEndpointFlow: Flow<String> =
+        dataStore.data.map { preferences ->
+            preferences[PreferencesKeys.LISTENBRAINZ_API_ENDPOINT] ?: ""
+        }.distinctUntilChanged()
+
+    suspend fun setListenBrainzApiEndpoint(endpoint: String) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LISTENBRAINZ_API_ENDPOINT] = endpoint.trim()
         }
     }
 

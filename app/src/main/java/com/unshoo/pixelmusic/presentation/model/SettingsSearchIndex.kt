@@ -120,6 +120,7 @@ object SettingsSearchIndex {
         SettingsSearchEntry(SettingsCategory.DEVELOPER, R.string.setcat_trigger_crash_title, R.string.setcat_trigger_crash_subtitle),
         SettingsSearchEntry(SettingsCategory.ABOUT, R.string.setcat_application, null),
         SettingsSearchEntry(SettingsCategory.ABOUT, R.string.setcat_about_pixelmusicer_title, R.string.setcat_about_pixelmusicer_subtitle),
+        SettingsSearchEntry(SettingsCategory.LISTENBRAINZ, R.string.listenbrainz_custom_endpoint_title, R.string.listenbrainz_custom_endpoint_hint),
         SettingsSearchEntry(SettingsCategory.LISTENBRAINZ, R.string.listenbrainz_enable_scrobbling, R.string.listenbrainz_enable_scrobbling_desc),
         SettingsSearchEntry(SettingsCategory.LISTENBRAINZ, R.string.listenbrainz_now_playing, R.string.listenbrainz_now_playing_desc),
         SettingsSearchEntry(SettingsCategory.LISTENBRAINZ, R.string.settings_explore_listenbrainz_title, R.string.settings_explore_listenbrainz_desc),

@@ -2018,6 +2018,7 @@ fun SettingsCategoryScreen(
                         }
                         SettingsCategory.LISTENBRAINZ -> {
                             var showLoginDialog by remember { mutableStateOf(false) }
+                            var showEndpointDialog by remember { mutableStateOf(false) }
 
                             SettingsSubsection(title = stringResource(R.string.settings_accounts_row_title)) {
                                 val isLoggedIn = uiState.listenBrainzToken.isNotEmpty()
@@ -2052,6 +2053,35 @@ fun SettingsCategoryScreen(
                                             showLoginDialog = true
                                         }
                                     }
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(R.string.listenbrainz_server_section)) {
+                                SettingsItem(
+                                    title = stringResource(R.string.listenbrainz_custom_endpoint_title),
+                                    subtitle = if (uiState.listenBrainzApiEndpoint.isBlank()) {
+                                        stringResource(
+                                            R.string.listenbrainz_custom_endpoint_default,
+                                            com.unshoo.pixelmusic.data.listenbrainz.ListenBrainz.DEFAULT_API_ENDPOINT
+                                        )
+                                    } else {
+                                        uiState.listenBrainzApiEndpoint
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Dns,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ChevronRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    onClick = { showEndpointDialog = true }
                                 )
                             }
 
@@ -2166,6 +2196,49 @@ fun SettingsCategoryScreen(
                                     steps = 11,
                                     onValueChange = { settingsViewModel.setScrobbleDelaySeconds(it.toInt()) },
                                     valueText = { "${it.toInt()}s" }
+                                )
+                            }
+
+                            if (showEndpointDialog) {
+                                var endpoint by remember { mutableStateOf(uiState.listenBrainzApiEndpoint) }
+                                AlertDialog(
+                                    onDismissRequest = { showEndpointDialog = false },
+                                    title = { Text(text = stringResource(R.string.listenbrainz_custom_endpoint_title)) },
+                                    text = {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.listenbrainz_custom_endpoint_hint),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            OutlinedTextField(
+                                                value = endpoint,
+                                                onValueChange = { endpoint = it },
+                                                label = { Text(stringResource(R.string.listenbrainz_custom_endpoint_label)) },
+                                                placeholder = { Text(stringResource(R.string.listenbrainz_custom_endpoint_placeholder)) },
+                                                singleLine = true,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                    },
+                                    confirmButton = {
+                                        TextButton(
+                                            onClick = {
+                                                settingsViewModel.setListenBrainzApiEndpoint(endpoint)
+                                                showEndpointDialog = false
+                                            }
+                                        ) {
+                                            Text(stringResource(R.string.action_save))
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showEndpointDialog = false }) {
+                                            Text(stringResource(android.R.string.cancel))
+                                        }
+                                    }
                                 )
                             }
 
